@@ -20,8 +20,8 @@ with friends, and see what you spent, saved and earned each month.
 
 ## Features
 
-- **One-line entry.** Type `costco 46 split` and the amount, the split and the category are
-  filled in.
+- **Quick to add.** Type the amount on the number pad, add a note if you like, and the category
+  is suggested from how you filed similar notes before.
 - **Spent, saved, earned.** Saved is what you earned minus what you spent. Investing never counts
   as spending; it shows where your savings went.
 - **Split bills.** With friends on the app, or with anyone by name. Balances, settling up, and

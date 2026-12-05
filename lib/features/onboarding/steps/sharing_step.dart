@@ -76,7 +76,7 @@ class SharingStep extends StatelessWidget {
                         child: Padding(
                           padding: const EdgeInsets.only(top: 10),
                           child: Text(
-                            'Tip: type “costco 46 split” and we’ll log your half.',
+                            'Tip: tap “Split bill” when you add an entry and we’ll log your half.',
                             style: TextStyle(color: c.muted, fontSize: 13),
                           ),
                         ),

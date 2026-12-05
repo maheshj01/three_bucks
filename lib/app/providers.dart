@@ -19,9 +19,9 @@ import '../domain/history/edit.dart';
 import '../domain/repositories/category_repository.dart';
 import '../domain/repositories/entry_repository.dart';
 import '../domain/repositories/settings_repository.dart';
+import '../domain/services/category_suggester.dart';
 import '../domain/services/category_usage.dart';
 import '../domain/services/period_summary.dart';
-import '../domain/services/quick_entry_parser.dart';
 import '../shared/money_format.dart';
 
 // ---------------------------------------------------------------------------
@@ -177,7 +177,7 @@ final _yearsStream = StreamProvider<List<int>>(
   (ref) => ref.watch(entryRepositoryProvider).watchYears(),
 );
 
-/// Learns note -> category from recent history for quick entry.
+/// Learns note -> category from recent history, to suggest a category.
 final categorySuggesterProvider = FutureProvider.autoDispose<CategorySuggester>(
   (ref) async => CategorySuggester(await ref.watch(entryRepositoryProvider).recent()),
 );

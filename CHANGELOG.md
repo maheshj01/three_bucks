@@ -1,5 +1,10 @@
 ### v0.1.0+5 Unpublished
 
+**Changed**
+
+- **The note is just a note.** When adding an entry, what you type in the note is saved exactly
+  as you wrote it. Typing something like "costco 26 split" no longer fills in the amount or splits the bill. Enter the amount on the number pad and use Split bill to split it. The category is still suggested from how you filed similar notes before.
+
 ### v0.1.0+4 Nov 28, 2026
 
 **Changed**

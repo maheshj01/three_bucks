@@ -304,13 +304,17 @@ void main() {
 
     await tester.tap(find.byTooltip('Add entry'));
     await settle(tester);
-    await tester.enterText(find.byKey(RegionKeys.quickEntry), 'costco 46 split');
+    await tester.enterText(
+      find.descendant(of: find.byKey(RegionKeys.entryAmount), matching: find.byType(TextField)),
+      '46',
+    );
+    await tester.enterText(find.byKey(RegionKeys.quickEntry), 'Costco');
     // Close the keyboard: the system keyboard isn't part of the screenshot.
     FocusManager.instance.primaryFocus?.unfocus();
     await shot(
       tester,
       '09_add_entry',
-      description: 'Quick entry: "costco 46 split" fills the amount, split and category',
+      description: 'Add an entry: the amount on the number pad, a note and a category',
       feature: 'entries',
       regions: {
         'entry-amount': RegionKeys.entryAmount,
@@ -507,7 +511,11 @@ void main() {
 
     await tester.tap(find.byTooltip('Add entry'));
     await settle(tester);
-    await tester.enterText(find.byKey(RegionKeys.quickEntry), 'pizza night 84');
+    await tester.enterText(
+      find.descendant(of: find.byKey(RegionKeys.entryAmount), matching: find.byType(TextField)),
+      '84',
+    );
+    await tester.enterText(find.byKey(RegionKeys.quickEntry), 'Pizza night');
     await tester.tap(find.text('🛒  Food'));
     FocusManager.instance.primaryFocus?.unfocus();
     await settle(tester);

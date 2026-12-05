@@ -185,7 +185,11 @@ void main() {
     await onboard(tester, 'Maya');
     await tester.tap(find.byTooltip('Add entry'));
     await settle(tester);
-    await tester.enterText(find.byKey(RegionKeys.quickEntry), 'costco 46 split');
+    await tester.enterText(
+      find.descendant(of: find.byKey(RegionKeys.entryAmount), matching: find.byType(TextField)),
+      '46',
+    );
+    await tester.enterText(find.byKey(RegionKeys.quickEntry), 'Costco');
     FocusManager.instance.primaryFocus?.unfocus();
     await settle(tester, frames: 4);
     // A new install has no history to guess the category from: pick one.

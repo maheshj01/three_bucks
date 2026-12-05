@@ -10,8 +10,8 @@ import '../../core/day.dart';
 import '../../core/ids.dart';
 import '../../domain/entities/category.dart';
 import '../../domain/entities/ledger_entry.dart';
+import '../../domain/services/category_suggester.dart';
 import '../../domain/services/category_usage.dart';
-import '../../domain/services/quick_entry_parser.dart';
 import '../../domain/social/account.dart';
 import '../../domain/social/shared_bill.dart';
 import '../../shared/region_keys.dart';
@@ -63,8 +63,6 @@ class _EntryEditorSheetState extends ConsumerState<EntryEditorSheet> {
   bool _moneyBack = false;
   bool _categoryPickedByUser = false;
 
-  /// True while the split came from typing "split" in the note.
-  bool _splitFromNote = false;
   CategorySuggestion? _suggestion;
 
   bool get _isEditing => widget.entry != null;
@@ -114,7 +112,6 @@ class _EntryEditorSheetState extends ConsumerState<EntryEditorSheet> {
     if (choice == null || !mounted) return;
     setState(() {
       _split = choice;
-      _splitFromNote = false;
       if (choice.isShared) _moneyBack = false;
     });
   }
@@ -128,23 +125,12 @@ class _EntryEditorSheetState extends ConsumerState<EntryEditorSheet> {
 
   int get _cents => ((double.tryParse(_amount.text) ?? 0) * 100).round();
 
+  /// The note is plain text. It only suggests a category, from the words
+  /// you used in past notes, until you pick one yourself.
   void _onNoteChanged(String text) {
-    final parsed = QuickEntryParser.parse(text, knownNames: ref.read(settingsProvider).savedGuests);
     final suggester = ref.read(categorySuggesterProvider).value;
     final allowed = {for (final c in ref.read(activeCategoriesProvider)) c.id};
     setState(() {
-      if (parsed.amountCents != null) _amount.text = _centsToText(parsed.amountCents!);
-      // The note drives the split until the picker is used.
-      if (!_split.isSplit || _splitFromNote) {
-        _split = parsed.splitWays > 1
-            ? SplitChoice(
-                guestNames: parsed.guestNames,
-                unnamed: parsed.splitWays - 1 - parsed.guestNames.length,
-              )
-            : SplitChoice.none;
-        _splitFromNote = parsed.splitWays > 1;
-      }
-      if (parsed.moneyBack) _moneyBack = true;
       _suggestion = suggester?.suggest(text, allowedIds: allowed);
       if (!_categoryPickedByUser && _suggestion != null) _categoryId = _suggestion!.categoryId;
     });
@@ -173,10 +159,7 @@ class _EntryEditorSheetState extends ConsumerState<EntryEditorSheet> {
   Future<void> _save() async {
     final cents = _cents;
     if (cents <= 0 || _categoryId == null) return;
-    final raw = _note.text;
-    // Keep the note readable: drop the amount and keywords if typed inline.
-    final parsed = QuickEntryParser.parse(raw, knownNames: ref.read(settingsProvider).savedGuests);
-    final note = parsed.amountCents != null ? parsed.note : raw.trim();
+    final note = _note.text.trim();
     final id = widget.entry?.id ?? newId();
     final billId = await _saveBill(id, cents, note);
     final entry = LedgerEntry(
@@ -266,9 +249,6 @@ class _EntryEditorSheetState extends ConsumerState<EntryEditorSheet> {
     final cents = _cents;
     final share = (cents / _split.ways).round();
     final splitNames = _split.describe();
-    final example = settings.splitsBills
-        ? 'costco 46 split${settings.savedGuests.isEmpty ? '' : ' ${settings.savedGuests.first.split(' ').first.toLowerCase()}'}'
-        : 'kroger 18';
     final canSave = cents > 0 && _categoryId != null;
 
     // Last used first, then most used; keep the selected one even if it was
@@ -357,8 +337,8 @@ class _EntryEditorSheetState extends ConsumerState<EntryEditorSheet> {
                     onTapOutside: _AmountField.closeKeyboard,
                     textCapitalization: TextCapitalization.sentences,
                     decoration: InputDecoration(
-                      prefixIcon: Icon(Icons.auto_awesome_rounded, color: c.lived, size: 18),
-                      hintText: 'Note, or type it all: $example',
+                      prefixIcon: Icon(Icons.notes_rounded, color: c.muted, size: 18),
+                      hintText: 'Add a note',
                     ),
                   ),
                   Padding(

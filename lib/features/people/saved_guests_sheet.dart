@@ -60,7 +60,7 @@ class _SavedGuestsSheetState extends ConsumerState<_SavedGuestsSheet> {
           ),
           const SizedBox(height: 4),
           Text(
-            'Pick them when you split a bill, or type “costco 46 split sam”. '
+            'Pick them when you split a bill. '
             'Removing someone keeps their name on past bills.',
             style: TextStyle(color: c.muted, fontSize: 13),
           ),

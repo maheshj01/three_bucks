@@ -100,7 +100,11 @@ void main() {
     // 3. Split a $60 dinner with Sam from the normal add sheet.
     await tester.tap(find.byTooltip('Add entry'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(RegionKeys.quickEntry), 'dinner 60');
+    await tester.enterText(
+      find.descendant(of: find.byKey(RegionKeys.entryAmount), matching: find.byType(TextField)),
+      '60',
+    );
+    await tester.enterText(find.byKey(RegionKeys.quickEntry), 'Dinner');
     await tester.tap(find.text('🛒  Food'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Split bill'));

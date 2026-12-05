@@ -117,7 +117,7 @@ class HomeScreen extends ConsumerWidget {
               child: EmptyState(
                 emoji: '✨',
                 title: 'A fresh month',
-                message: 'Tap + and type something like “kroger 18”.',
+                message: 'Tap + to add what you spent.',
                 // Nothing logged ever: offer to bring in an old spreadsheet.
                 action: !ref.watch(hasEntriesProvider)
                     ? TextButton.icon(

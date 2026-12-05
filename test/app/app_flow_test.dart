@@ -37,13 +37,19 @@ void main() {
 
     expect(find.text('A fresh month'), findsOneWidget);
 
-    // Add: type everything on one line.
+    // Add: amount, note, then split it from the picker.
     await tester.tap(find.byTooltip('Add entry'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(RegionKeys.quickEntry), 'kroger 18 split');
+    await tester.enterText(_amount, '18');
+    await tester.enterText(find.byKey(RegionKeys.quickEntry), 'Kroger');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Split bill'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Split 2 ways · your share \$9.00'));
     await tester.pumpAndSettle();
     expect(find.text('Your share \$9.00'), findsOneWidget);
-    expect(_amountField(tester).controller!.text, '18', reason: 'quick entry fills the amount');
 
     await tester.tap(find.text('🛒  Food'));
     await tester.pumpAndSettle();
@@ -118,6 +124,12 @@ void main() {
     await tester.pump();
     expect(_amountField(tester).controller!.text, '12.5');
 
+    // The note is plain text: numbers and words in it change nothing else.
+    await tester.enterText(find.byKey(RegionKeys.quickEntry), 'costco 26 split');
+    await tester.pump();
+    expect(_amountField(tester).controller!.text, '12.5');
+    expect(find.textContaining('Your share'), findsNothing);
+
     // Picking a category puts the keyboard away.
     await tester.tap(find.text('🛒  Food'));
     await tester.pumpAndSettle();
@@ -125,6 +137,7 @@ void main() {
     await tester.tap(find.text('Save \$12.50 · Food'));
     await tester.pumpAndSettle();
     expect(find.text('\$12.50'), findsWidgets);
+    expect(find.text('costco 26 split'), findsOneWidget, reason: 'the note is kept as typed');
 
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
@@ -132,6 +145,9 @@ void main() {
   });
 }
 
-TextField _amountField(WidgetTester tester) => tester.widget<TextField>(
-  find.descendant(of: find.byKey(RegionKeys.entryAmount), matching: find.byType(TextField)),
+final _amount = find.descendant(
+  of: find.byKey(RegionKeys.entryAmount),
+  matching: find.byType(TextField),
 );
+
+TextField _amountField(WidgetTester tester) => tester.widget<TextField>(_amount);
