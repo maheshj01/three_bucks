@@ -23,6 +23,16 @@ List<SignInMethod> signInMethodsFor(TargetPlatform platform, {bool isWeb = kIsWe
   SignInMethod.google,
 ];
 
+/// Whether the person backed out of Google sign-in, so there's nothing to say.
+///
+/// Android also reports Google turning the app down as a cancel, with
+/// "[16] Account reauth failed", e.g. when the key that signed the app isn't
+/// registered in Firebase. That one is an error.
+@visibleForTesting
+bool isGoogleCancel(GoogleSignInException e) =>
+    e.code == GoogleSignInExceptionCode.canceled &&
+    !(e.description ?? '').toLowerCase().contains('reauth failed');
+
 /// [SocialBackend] on Firebase Auth + Cloud Firestore.
 ///
 /// Layout (see `firestore.rules`):
@@ -182,7 +192,7 @@ class FirebaseSocialBackend implements SocialBackend {
       }
       return GoogleAuthProvider.credential(idToken: idToken);
     } on GoogleSignInException catch (e) {
-      if (e.code == GoogleSignInExceptionCode.canceled) throw const SignInCancelled();
+      if (isGoogleCancel(e)) throw const SignInCancelled();
       log('Google sign-in failed: ${e.code.name} ${e.description}', name: 'Auth');
       throw const SocialError('Couldn’t sign in with Google. Please try again.');
     }
